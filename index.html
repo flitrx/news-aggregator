@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>News Aggregator — Tech, Crypto, World, Energy, Markets, Maker, Biotech</title>
+<style>
+  :root{
+    --void:#050508; --glow1:#121521; --glow2:#090a10; --foil:#1e232f;
+    --ink1:#1c0a34; --ink2:#5c262a; --ink3:#941c52; --stamp:#7cbc54;
+    --paper:#e8e6df; --dim:#9a97a8; --faint:#6b6878; --line:#262433;
+    --card:#0b0b12; --card2:#0e0e16;
+    --mono:"Courier New", Courier, monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--void);color:var(--paper);font-family:var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  button{font-family:var(--mono);min-height:36px;cursor:pointer}
+
+  /* ---------- HERO STAGE ---------- */
+  .stage{position:relative;height:44svh;min-height:330px;max-height:470px;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%, var(--glow1) 0%, var(--glow2) 55%, var(--void) 100%)}
+  @media (max-width:640px){.stage{height:50svh;min-height:350px}}
+  #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #gl.grabbing{cursor:grabbing}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.44;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 75% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%)}
+  .poster{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:
+    radial-gradient(60% 50% at 30% 30%, rgba(148,28,82,.35), transparent 60%),
+    radial-gradient(50% 40% at 75% 60%, rgba(92,38,42,.4), transparent 60%),
+    radial-gradient(40% 35% at 55% 80%, rgba(28,10,52,.6), transparent 65%), var(--foil)}
+  .stage.nogl #gl{display:none}
+  .stage.nogl .poster{display:flex}
+  .hero-copy{position:absolute;left:0;right:0;bottom:0;padding:18px 20px 20px;pointer-events:none;text-align:center}
+  .hero-kicker{font-size:12px;letter-spacing:.35em;color:var(--stamp);text-transform:uppercase;margin:0 0 8px}
+  .browse-btn{pointer-events:auto;display:inline-block;margin-top:14px;border:1px solid var(--stamp);color:var(--stamp);text-decoration:none;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:10px 18px;min-height:40px;background:rgba(5,5,8,.55)}
+  .browse-btn:hover,.browse-btn:focus-visible{color:var(--paper);border-color:var(--paper)}
+  .hero-title{font-size:clamp(30px,5.6vw,58px);line-height:.95;letter-spacing:.04em;text-transform:uppercase;margin:0;font-weight:700;
+    background:linear-gradient(100deg,#cfd3e0 10%,#f2e9f5 30%,#e8b7cd 48%,#cfd3e0 62%,#aeb6cc 85%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:none;filter:drop-shadow(0 2px 14px rgba(148,28,82,.25))}
+  .hero-sub{margin:10px auto 0;max-width:560px;font-size:12.5px;line-height:1.55;color:var(--dim);letter-spacing:.06em}
+  .hero-meta{margin-top:10px;font-size:11px;letter-spacing:.22em;color:var(--faint);text-transform:uppercase}
+  .hero-meta b{color:var(--stamp);font-weight:400}
+  .scroll-cue{position:absolute;top:18px;right:18px;font-size:11px;letter-spacing:.2em;color:var(--faint);text-transform:uppercase;pointer-events:none}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--stamp);margin-right:7px;vertical-align:1px;animation:pulse 2.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion: reduce){.live-dot{animation:none} html{scroll-behavior:auto}}
+
+  /* ---------- NAV ---------- */
+  .nav{position:sticky;top:0;z-index:40;background:rgba(5,5,8,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:1180px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}
+  @media (max-width:760px){.nav-inner{flex-wrap:wrap;overflow-x:visible}.nav .upd{margin-left:0;width:100%;padding:2px 12px 6px}}
+  .nav-inner::-webkit-scrollbar{display:none}
+  .nav a{flex:0 0 auto;text-decoration:none;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:10px 12px;min-height:36px;display:flex;align-items:center}
+  .nav a:hover,.nav a:focus-visible{color:var(--paper)}
+  .nav .upd{margin-left:auto;flex:0 0 auto;font-size:11px;color:var(--faint);letter-spacing:.1em;display:flex;align-items:center;padding:0 8px;text-transform:uppercase;white-space:nowrap}
+
+  /* ---------- SECTIONS ---------- */
+  main{max-width:1180px;margin:0 auto;padding:8px 16px 40px}
+  section{padding:26px 0 8px;border-bottom:1px solid var(--line);scroll-margin-top:64px}
+  /* front page: one lead headline per category, visible right under the hero */
+  #frontpage{padding-top:18px}
+  #frontpage .items{grid-template-columns:1fr}
+  @media(min-width:760px){#frontpage .items{grid-template-columns:1fr 1fr}}
+  .item .cat{color:var(--paper);text-decoration:none;border:1px solid var(--line);padding:1px 7px}
+  .item .cat:hover{border-color:var(--stamp);color:var(--stamp)}
+  section:last-of-type{border-bottom:none}
+  .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .sec-head h2{font-size:clamp(22px,3.4vw,30px);letter-spacing:.06em;text-transform:uppercase;margin:0;font-weight:700}
+  .sec-head .tag{font-size:11px;color:var(--stamp);letter-spacing:.18em;text-transform:uppercase}
+  .sec-head .when{margin-left:auto;font-size:11px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+  .sec-head button{background:none;border:1px solid var(--line);color:var(--dim);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px}
+  .sec-head button:hover{color:var(--paper);border-color:var(--faint)}
+  .sec-note{font-size:12.5px;color:var(--dim);line-height:1.55;margin:2px 0 16px;max-width:640px}
+  .items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:0}
+  @media(min-width:760px){.items{grid-template-columns:1fr 1fr;column-gap:36px}}
+  .item{border-top:1px solid var(--line);padding:13px 2px 13px 0}
+  .item a.headline{text-decoration:none;font-size:15.5px;line-height:1.45;display:block}
+  .item a.headline:hover{text-decoration:underline;text-underline-offset:3px}
+  .meta{margin-top:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);display:flex;gap:10px;flex-wrap:wrap}
+  .meta .src{color:var(--stamp)}
+  .status{font-size:12px;color:var(--faint);padding:14px 0;letter-spacing:.05em}
+  .status.err{color:#d98a94}
+
+  /* movers strip */
+  .movers{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 18px}
+  .mover{border:1px solid var(--line);background:var(--card);padding:10px 14px;min-width:132px}
+  .mover .sym{font-size:13px;letter-spacing:.12em}
+  .mover .pr{font-size:15px;margin-top:4px}
+  .mover .ch{font-size:12px;margin-top:2px}
+  .up{color:var(--stamp)} .down{color:#e06a7a}
+
+  footer{max-width:1180px;margin:0 auto;padding:26px 16px 60px;border-top:1px solid var(--line)}
+  footer p{font-size:12px;color:var(--faint);line-height:1.7;margin:0 0 8px;max-width:720px}
+  footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <div class="nav-inner">
+    <a href="#frontpage">Top Headlines</a>
+    <a href="#tech">Technology</a>
+    <a href="#crypto">Crypto</a>
+    <a href="#world">World</a>
+    <a href="#energy">Energy</a>
+    <a href="#investing">Investing</a>
+    <a href="#maker">Arduino &amp; Maker</a>
+    <a href="#biotech">Biotech</a>
+    <span class="upd" id="navUpdated"></span>
+  </div>
+</nav>
+
+<header class="stage" id="stage">
+  <canvas id="gl" aria-label="Interactive holographic foil cloth. Drag to pull it, drag the background to orbit, double-tap to reset."></canvas>
+  <div class="poster" aria-hidden="true"></div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+  <div class="scroll-cue">The wire ↓</div>
+  <div class="hero-copy">
+    <p class="hero-kicker"><span class="live-dot"></span><span id="heroStatus">Loading live feeds · No account · No key</span></p>
+    <h1 class="hero-title">News Aggregator</h1>
+    <p class="hero-sub">Today's headlines are right below — tech, crypto, world, energy, markets, maker tech and biotech. The page tries the live feeds on open and again every 15 minutes; the latest gathered headlines stay on the page either way.</p>
+    <p class="hero-meta">Edition of <b id="todayLine">today</b> · Page updated <b id="pageUpdated">on open</b></p>
+    <a class="browse-btn" href="#frontpage">Browse today's headlines ↓</a>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  <p>Sources: Hacker News, TechCrunch, Cointelegraph, Decrypt, DexScreener, Google News, BBC World, The Guardian, Al Jazeera, EIA Today in Energy, OilPrice, Electrek, Yahoo Finance, MarketWatch, Seeking Alpha, Hackaday, Arduino Blog, Adafruit, SparkFun, ScienceDaily and PubMed. Every headline links to the original article at its source.</p>
+  <p>Feeds load through the free rss2json relay, with allorigins and cors.dev as fallbacks. Headlines are cached in this browser for one hour. If a feed is down, the last good headlines or the built-in snapshot from <span id="snapDate">build day</span> stay on the page.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+/* ================= SNAPSHOT (fetched at build time, Sat Nov 28, 2026) ================= */
+var SNAPSHOT = {"tech": [{"title": "Automattic’s troubles continue with more layoffs, sources say", "link": "https://techcrunch.com/2026/11/30/automattics-troubles-continue-with-more-layoffs-sources-say/", "source": "TechCrunch", "pubDate": "2026-11-30 19:14:57"}, {"title": "Netflix Turns Low-Fidelity Media into Production-Grade HDR with GlowNet", "link": "https://netflixtechblog.com/how-netflix-turns-low-fidelity-media-into-production-grade-hdr-with-glownet-a13b8b1ae8da", "source": "Hacker News", "pubDate": "2026-11-30 18:56:37"}, {"title": "People must remain in control of the future", "link": "https://openai.com/index/people-must-remain-in-control-of-the-future/", "source": "Hacker News", "pubDate": "2026-11-30 18:49:06"}, {"title": "A 5090 has more transistors than existed on the planet in 1968", "link": "https://piyh.github.io/transistor-history-vs-flagship-devices/", "source": "Hacker News", "pubDate": "2026-11-30 18:28:15"}, {"title": "DoorDash reduced LLM search costs by 98% without losing accuracy", "link": "https://careersatdoordash.com/blog/how-doordash-reduced-llm-search-costs-by-98-without-losing-accuracy/", "source": "Hacker News", "pubDate": "2026-11-30 18:11:45"}, {"title": "How we got RCE in ARTEX", "link": "https://baldur.dk/blog/artex-go-hack-yourself/", "source": "Hacker News", "pubDate": "2026-11-30 17:30:06"}, {"title": "UK says cyberattack on welfare department was ‘AI-enabled’", "link": "https://techcrunch.com/2026/11/30/uk-says-cyberattack-on-welfare-department-was-ai-enabled/", "source": "TechCrunch", "pubDate": "2026-11-30 17:28:24"}, {"title": "New AI-driven chemistry discovery points the way to ‘alien science’", "link": "https://techcrunch.com/2026/11/30/new-ai-driven-chemistry-discovery-points-the-way-to-alien-science/", "source": "TechCrunch", "pubDate": "2026-11-30 17:00:00"}, {"title": "Google backtracks on controversial AI training policy", "link": "https://techcrunch.com/2026/11/30/google-backtracks-on-controversial-ai-training-policy/", "source": "TechCrunch", "pubDate": "2026-11-30 16:44:41"}, {"title": "Nvidia tightens chip controls with new hires and tracking requirements", "link": "https://techcrunch.com/2026/11/30/nvidia-tightens-chip-controls-with-new-hires-and-tracking-requirements/", "source": "TechCrunch", "pubDate": "2026-11-30 16:15:45"}, {"title": "US public sector cyberdefenders can find vulnerabilities with Mythos in GovCloud", "link": "https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud", "source": "Hacker News", "pubDate": "2026-11-30 15:52:05"}, {"title": "Cryptanalytic result from Anthropic: paper title leaked", "link": "https://twitter.com/justalexoki/status/2127397764250456277", "source": "Hacker News", "pubDate": "2026-11-30 15:41:36"}, {"title": "We Must Pace the Frontier, Part 2", "link": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2", "source": "Hacker News", "pubDate": "2026-11-30 13:35:52"}, {"title": "Uncovering Hidden TCP Throttling in the Linux Kernel", "link": "https://www.cdn77.com/blog/debugging-nginx-linux-contribution", "source": "Hacker News", "pubDate": "2026-11-30 13:15:32"}], "crypto": [{"title": "SpaceX-Tesla Merger Is Getting Closer—And With It, a $1.8 Billion Bitcoin Pile", "link": "https://decrypt.co/384262/spacex-tesla-merger-getting-closer-1-8-billion-bitcoin-pile", "source": "Decrypt", "pubDate": "2026-11-30 18:48:50"}, {"title": "Tom Lee’s Bitmine Adds $12.5M in Ethereum, Citing Fears Encryption May Be Cracked", "link": "https://decrypt.co/384260/tom-lee-bitmine-ethereum-fears-encryption-may-be-cracked", "source": "Decrypt", "pubDate": "2026-11-30 17:46:02"}, {"title": "Bitcoin misses tech rally as Anthropic reclaims $100", "link": "https://cointelegraph.com/markets/bitcoin-misses-tech-rally-anthropic-reclaims-100?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "source": "Cointelegraph", "pubDate": "2026-11-30 17:12:32"}, {"title": "House Democrats Plan Bill to Ban President, Lawmakers and Justices From Prediction Markets", "link": "https://decrypt.co/384257/house-democrats-plan-bill-to-ban-president-lawmakers-and-justices-from-prediction-markets", "source": "Decrypt", "pubDate": "2026-11-30 17:11:58"}, {"title": "Anthropic’s Rumored Crypto Breakthrough Is Real, But Bitcoin Is Safe, Cryptographer Says", "link": "https://decrypt.co/384254/anthropic-crypto-breakthrough-real-bitcoin-safe-cryptography", "source": "Decrypt", "pubDate": "2026-11-30 16:36:27"}, {"title": "'We're Entering Endgame': GTA 6 PC Ports Are Nearly Playable", "link": "https://decrypt.co/384250/were-entering-endgame-gta-6-pc-ports-are-nearly-playable", "source": "Decrypt", "pubDate": "2026-11-30 16:07:17"}, {"title": "Here’s what happened in crypto today", "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "source": "Cointelegraph", "pubDate": "2026-11-30 14:00:00"}, {"title": "Core Scientific secures $1.125B loan for AI data center expansion", "link": "https://cointelegraph.com/news/core-scientific-secures-1125b-credit-ai-data-center?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "source": "Cointelegraph", "pubDate": "2026-11-30 13:56:04"}, {"title": "Strategy buys 1,195 Bitcoin ahead of MSCI index removal", "link": "https://cointelegraph.com/news/strategy-buy-1195-bitcoin-msci-index-removal?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "source": "Cointelegraph", "pubDate": "2026-11-30 13:21:58"}, {"title": "Binance add trading in over 1,000 Hong Kong-listed stocks and ETFs", "link": "https://cointelegraph.com/news/binance-launch-1000-hong-kong-tokenized-stocks-etfs?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "source": "Cointelegraph", "pubDate": "2026-11-30 13:07:10"}], "world": [{"title": "New Israeli government is opportunity for reset, Unrwa chief tells BBC", "link": "https://www.bbc.co.uk/news/articles/cm2l5pxvw0xlo?at_medium=RSS&at_campaign=rss", "source": "BBC World", "pubDate": "2026-11-30 18:41:40"}, {"title": "Bolivia deploys army nationwide amid strike over diesel price hike", "link": "https://www.aljazeera.com/news/2026/11/30/bolivia-deploys-army-nationwide-amid-strike-over-diesel-price-hike?traffic_source=rss", "source": "Al Jazeera", "pubDate": "2026-11-30 18:30:37"}, {"title": "Can Eisenkot break Israel’s political deadlock?", "link": "https://www.aljazeera.com/video/inside-story/2026/11/30/can-eisenkot-break-israels-political-deadlock?traffic_source=rss", "source": "Al Jazeera", "pubDate": "2026-11-30 18:30:09"}, {"title": "Anthropic delays AI model release to focus on safer technology", "link": "https://www.aljazeera.com/economy/2026/11/30/anthropic-delays-ai-model-release-to-focus-on-safer-technology?traffic_source=rss", "source": "Al Jazeera", "pubDate": "2026-11-30 18:21:19"}, {"title": "French court finds MEP Rima Hassan guilty of glorifying ‘terrorism’", "link": "https://www.aljazeera.com/news/2026/11/30/french-court-finds-mep-rima-hassan-guilty-of-glorifying-terrorism?traffic_source=rss", "source": "Al Jazeera", "pubDate": "2026-11-30 18:19:46"}, {"title": "Kosovo, Albania and Morocco sign onto Board of Peace Gaza force", "link": "https://www.aljazeera.com/news/2026/11/30/kosovo-albania-and-morocco-sign-onto-board-of-peace-gaza-force?traffic_source=rss", "source": "Al Jazeera", "pubDate": "2026-11-30 18:13:33"}, {"title": "Israel approves limited deployment of international force in Gaza - The Washington Post", "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPdzlIT0E1R1I0UWJJZ3NFaWJfXzVVU2NFM3k2YzJyTzZvTnN5czFHdTFKeTM3OWtWYkxPY3Q1cEVHSEU3NW41M25RN3lQWVlaaGNtSnFOdkdvYzRtMXgybk5vcHNjSnFtbUZPQURJS0p4cnFCVmtoOGw2cktQQnVQaVc3YnhtTk5pTzB4dG5OZTFYejltQXYtYlgzUng2b1dSS2ZZN2w2ZXlrQUMw?oc=5", "source": "Google News", "pubDate": "2026-11-30 18:01:48"}, {"title": "After election loss, Spanish prime minister resigns as leader of the Socialist Party - AP News", "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQSFRSempXeV9KVENsMDl0NUR0WkxYVktXbjVOaWk1RGthWVhrM0RHT0lrM2RNdWgtcFpUR29FZ0R3ZnNZUHRwMWs3SnBOYV9lNGJVQTVJa0dtay1NQ2VSOXN4UjFmWTBTd3pLRjBtandoX0FaUVFxYzR5YlN2bnphcF9uWXBWZWF2d3JnVGRjd1o1ODVuWUFrcFQzenlfem5DQ2c?oc=5", "source": "Google News", "pubDate": "2026-11-30 17:39:00"}, {"title": "Rodrigo Duterte pleads not guilty at his crimes against humanity trial over Philippines 'drug war' killings - BBC", "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFB6S1Y1dnptV1A1aG1SQ2lqaTZKaHExS3FuRzBWN3dKVVJrY3gxTllmNndxbVhyX1VfSkQ0N2hIcXNXSFQzTnhXTE9jVHB5ZmMzanM5VGZ1ejBLNVE?oc=5", "source": "Google News", "pubDate": "2026-11-30 17:12:42"}, {"title": "Spain's right wing seeks coalition as PM resigns as party leader over election loss", "link": "https://www.bbc.co.uk/news/articles/cmly52nyq0ldo?at_medium=RSS&at_campaign=rss", "source": "BBC World", "pubDate": "2026-11-30 15:46:43"}, {"title": "Court rejects Sarkozy appeal in Libya campaign financing case", "link": "https://www.bbc.co.uk/news/articles/cmp3vxqnk3p4o?at_medium=RSS&at_campaign=rss", "source": "BBC World", "pubDate": "2026-11-30 15:42:06"}, {"title": "Pregnant inmate who took police vehicle recaptured in New Mexico", "link": "https://www.bbc.co.uk/news/articles/c6wy9prq22jgo?at_medium=RSS&at_campaign=rss", "source": "BBC World", "pubDate": "2026-11-30 12:15:33"}, {"title": "Kim Jong Un’s First State Visit to China Signals His Growing Clout - WSJ", "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOR1BNTnBzeW8ydG5HYWZxZnpCTm5yNmFkYWZ0aXZra1BudE01YmF6b2czU2FUS1FnWTRPZDhTdVdTbUlWVHBPM29FYkEwRlRHRmtkYk1OYkF4R1NOcHVIcjFsMlhHT0dETDhkend2YktJb1VKWEZESy1YcGtqRFZXTmdjei1laEZpTDNDeXdsYkpONkxvM3RvSUhvZ2VjWWVqSXNuS3h6VUI?oc=5", "source": "Google News", "pubDate": "2026-11-30 10:36:00"}, {"title": "Modi revives bill to dramatically redraw India's political map", "link": "https://www.bbc.co.uk/news/articles/c3y0xk5488v9o?at_medium=RSS&at_campaign=rss", "source": "BBC World", "pubDate": "2026-11-30 10:07:27"}], "energy": [{"title": "China’s Push for Central Asian Connectivity Gains Speed", "link": "https://oilprice.com/Energy/Energy-General/Chinas-Push-for-Central-Asian-Connectivity-Gains-Speed.html", "source": "OilPrice", "pubDate": "2026-11-30 13:00:00"}, {"title": "Anker Wall Light Cam S4 $130 low, Aiper EcoSurfer Senti solar robot pool skimmer $800, Worx 80V 24-inch snow blower, more", "link": "https://electrek.co/2026/11/30/anker-wall-light-cam-s4-aiper-ecosurfer-senti-solar-robot-pool-skimmer-worx-80v-24-inch-snow-blower-more/", "source": "Electrek", "pubDate": "2026-11-30 19:00:00"}, {"title": "Toyota’s top-selling car in Europe will become an EV, following the Corolla", "link": "https://electrek.co/2026/11/30/toyotas-top-seller-europe-become-ev-after-corolla/", "source": "Electrek", "pubDate": "2026-11-30 18:38:33"}, {"title": "UK National Grid Plans $15.7 Billion Investment in Power Distribution", "link": "https://oilprice.com/Latest-Energy-News/World-News/UK-National-Grid-Plans-157-Billion-Investment-in-Power-Distribution.html", "source": "OilPrice", "pubDate": "2026-11-30 12:30:00"}, {"title": "Iraq Threatens to Quit OPEC After Fresh Dispute Over Oil Production Quotas", "link": "https://oilprice.com/Energy/Crude-Oil/Iraq-Threatens-to-Quit-OPEC-After-Fresh-Dispute-Over-Oil-Production-Quotas.html", "source": "OilPrice", "pubDate": "2026-11-30 12:00:00"}, {"title": "Electrify America is gearing up for 800 kW EV charging", "link": "https://electrek.co/2026/11/30/electrify-america-is-gearing-up-for-800-kw-ev-charging/", "source": "Electrek", "pubDate": "2026-11-30 17:56:45"}, {"title": "BYD turns up the heat for Black Friday, cutting prices by nearly 50% in the heart of Europe", "link": "https://electrek.co/2026/11/30/byd-turns-up-heat-black-friday-slashing-prices-nearly-50-heart-of-europe/", "source": "Electrek", "pubDate": "2026-11-30 17:33:32"}, {"title": "Niger Strips China’s CNPC of Undeveloped Oil Fields", "link": "https://oilprice.com/Latest-Energy-News/World-News/Niger-Strips-Chinas-CNPC-of-Undeveloped-Oil-Fields.html", "source": "OilPrice", "pubDate": "2026-11-30 11:30:00"}, {"title": "IEA Warns Harsh Winter Could Send European Energy Bills Soaring", "link": "https://oilprice.com/Energy/Energy-General/IEA-Warns-Harsh-Winter-Could-Send-European-Energy-Bills-Soaring.html", "source": "OilPrice", "pubDate": "2026-11-30 11:00:00"}, {"title": "EGO 16-inch cordless Line IQ + POWERLOAD string trimmer $199 low, Greenworks and Worx tools up to 49% off, Mammotion, more", "link": "https://electrek.co/2026/11/30/ego-16-inch-cordless-line-iq-powerload-string-trimmer-greenworks-worx-tools-more/", "source": "Electrek", "pubDate": "2026-11-30 16:17:26"}, {"title": "California is a large and changing fuel market", "link": "https://www.eia.gov/todayinenergy/detail.php?id=68544", "source": "EIA Today in Energy", "pubDate": "2026-11-30 09:00:00"}, {"title": "Global electricity generation more than doubled from 2000 to 2025", "link": "https://www.eia.gov/todayinenergy/detail.php?id=68525", "source": "EIA Today in Energy", "pubDate": "2026-11-27 09:00:00"}, {"title": "Almost 60% of primary energy used for electricity is lost to conversion and transmission", "link": "https://www.eia.gov/todayinenergy/detail.php?id=68504", "source": "EIA Today in Energy", "pubDate": "2026-11-25 09:00:00"}, {"title": "How does EIA compare different types of energy?", "link": "https://www.eia.gov/todayinenergy/detail.php?id=68504", "source": "EIA Today in Energy", "pubDate": "2026-11-24 09:00:00"}], "investing": [{"title": "New proposal ‘would fundamentally change Medicare as we now know it’", "link": "https://www.marketwatch.com/story/new-proposal-would-fundamentally-change-medicare-as-we-now-know-it-26de6152?mod=mw_rss_topstories", "source": "MarketWatch", "pubDate": "2026-11-30 19:19:00"}, {"title": "Formula Systems: Too Good To Be True Usually Is, Tread Carefully", "link": "https://seekingalpha.com/article/4973194-formula-systems-too-good-to-be-true-usually-is-tread-carefully?source=feed_all_articles", "source": "Seeking Alpha", "pubDate": "2026-11-30 14:12:01"}, {"title": "Targa Resources Corp. (TRGP) M&A Call Transcript", "link": "https://seekingalpha.com/article/4973202-targa-resources-corp-trgp-m-and-a-call-transcript?source=feed_all_articles", "source": "Seeking Alpha", "pubDate": "2026-11-30 14:11:26"}, {"title": "This biotech’s stock rocketed 86% after lung-cancer drug outperforms Merck’s Keytruda", "link": "https://www.marketwatch.com/story/this-biotechs-stock-rocketed-68-after-lung-cancer-drug-outperforms-mercks-keytruda-3e0823c6?mod=mw_rss_topstories", "source": "MarketWatch", "pubDate": "2026-11-30 19:05:00"}, {"title": "Week Ahead: Payrolls, Nvidia Hearing And MSCI Deletions", "link": "https://seekingalpha.com/article/4973189-week-ahead-payrolls-nvidia-hearing-msci-deletions?source=feed_all_articles", "source": "Seeking Alpha", "pubDate": "2026-11-30 13:58:00"}, {"title": "How We'll Know Chip Stocks Bottomed In 2027", "link": "https://seekingalpha.com/article/4973187-how-well-know-chip-stocks-bottomed-in-2027?source=feed_all_articles", "source": "Seeking Alpha", "pubDate": "2026-11-30 13:55:07"}, {"title": "Breadth Rises", "link": "https://seekingalpha.com/article/4973206-breadth-rises?source=feed_all_articles", "source": "Seeking Alpha", "pubDate": "2026-11-30 13:55:00"}, {"title": "Bloom Energy’s stock could more than double from here, this analyst says", "link": "https://www.marketwatch.com/story/bloom-energys-stock-could-more-than-double-from-here-this-analyst-says-ee63879f?mod=mw_rss_topstories", "source": "MarketWatch", "pubDate": "2026-11-30 18:24:00"}, {"title": "This chip stock is Morgan Stanley’s new top pick — after Nvidia got the boot", "link": "https://www.marketwatch.com/story/this-chip-stock-is-morgan-stanleys-new-top-pick-after-nvidia-got-the-boot-0522f036?mod=mw_rss_topstories", "source": "MarketWatch", "pubDate": "2026-11-30 18:05:00"}, {"title": "I’m 73 and have $88,000 in required minimum distributions coming next year. How can I keep my taxes low?", "link": "https://www.marketwatch.com/story/im-73-and-have-88-000-in-required-minimum-distributions-coming-next-year-how-can-i-keep-my-taxes-low-10a2bf0a?mod=mw_rss_topstories", "source": "MarketWatch", "pubDate": "2026-11-30 17:40:00"}], "maker": [{"title": "Shipping to the EU? Here’s how import VAT works on Adafruit orders", "link": "https://blog.adafruit.com/2026/11/30/shipping-to-the-eu-heres-how-import-vat-works-on-adafruit-orders/", "source": "Adafruit", "pubDate": "2026-11-30 18:53:51"}, {"title": "ESP32-OS: a little desktop OS for the ESP32-P4 with a browser, Doom and Quake", "link": "https://blog.adafruit.com/2026/11/30/esp32-os-a-little-desktop-os-for-the-esp32-p4-with-a-browser-doom-and-quake/", "source": "Adafruit", "pubDate": "2026-11-30 18:48:36"}, {"title": "Satellite Monitoring For Bridge Maintenance", "link": "https://hackaday.com/2026/11/30/satellite-monitoring-for-bridge-maintenance/", "source": "Hackaday", "pubDate": "2026-11-30 18:00:13"}, {"title": "The Python on Microcontrollers Newsletter: subscribe for free", "link": "https://blog.adafruit.com/2026/11/30/the-python-on-microcontrollers-newsletter-subscribe-for-free-11-30/", "source": "Adafruit", "pubDate": "2026-11-30 17:48:00"}, {"title": "Borland’s DOS compilers, rebuilt from their own binaries", "link": "https://blog.adafruit.com/2026/11/30/borlands-dos-compilers-rebuilt-from-their-own-binaries/", "source": "Adafruit", "pubDate": "2026-11-30 17:12:25"}, {"title": "Vintage airport anemometers come back to life with an ESP32-C6", "link": "https://blog.adafruit.com/2026/11/30/vintage-airport-anemometers-come-back-to-life-with-an-esp32-c6/", "source": "Adafruit", "pubDate": "2026-11-30 16:58:51"}, {"title": "Giant Tetris Built from LED Strips", "link": "https://hackaday.com/2026/11/30/giant-tetris-built-from-led-strips/", "source": "Hackaday", "pubDate": "2026-11-30 16:30:49"}, {"title": "Teardown: Audiovox MVX-450", "link": "https://hackaday.com/2026/11/30/teardown-audiovox-mvx-450/", "source": "Hackaday", "pubDate": "2026-11-30 15:00:41"}, {"title": "Help protect your Arduino® UNO™ Q board with this new enclosure", "link": "https://blog.arduino.cc/2026/11/30/help-protect-your-arduino-uno-q-board-with-this-new-enclosure/", "source": "Arduino Blog", "pubDate": "2026-11-30 13:59:05"}, {"title": "Rotating String Instrument", "link": "https://hackaday.com/2026/11/30/rotating-string-instrument/", "source": "Hackaday", "pubDate": "2026-11-30 12:00:54"}, {"title": "Improving Non-Invasive EEGs by Turning Hair into Electrodes", "link": "https://hackaday.com/2026/11/30/improving-non-invasive-eegs-by-turning-hair-into-electrodes/", "source": "Hackaday", "pubDate": "2026-11-30 09:00:27"}, {"title": "Here’s what’s new in Arduino® Cloud: custom palettes and expanded RBAC", "link": "https://blog.arduino.cc/2026/11/26/heres-whats-new-in-arduino-cloud-custom-palettes-and-expanded-rbac/", "source": "Arduino Blog", "pubDate": "2026-11-26 09:00:22"}, {"title": "Make your move, builders: Arduino Black Friday deals end soon", "link": "https://blog.arduino.cc/2026/11/26/make-your-move-builders-arduino-black-friday-deals-end-soon/", "source": "Arduino Blog", "pubDate": "2026-11-26 07:51:34"}, {"title": "Engineering Scout automates reverse-engineering tasks", "link": "https://blog.arduino.cc/2026/11/24/engineering-scout-automates-reverse-engineering-tasks/", "source": "Arduino Blog", "pubDate": "2026-11-24 21:02:42"}], "biotech": [{"title": "Synthetic Biology Tools and Strategies for Microbial Cell Factory Construction.", "link": "https://pubmed.ncbi.nlm.nih.gov/42888301/", "source": "PubMed", "pubDate": "2027 Aug 2"}, {"title": "A background-suppressed CRISPR/Cas13a-HRCA biosensor for ultrasensitive miR-137 detection toward differential screening of Alzheimer's disease.", "link": "https://pubmed.ncbi.nlm.nih.gov/42971085/", "source": "PubMed", "pubDate": "2027 Apr 1"}, {"title": "Metal-organic framework-assisted signal amplification in electrochemiluminescent microRNA biosensing: Current advances and barriers to clinical implementation.", "link": "https://pubmed.ncbi.nlm.nih.gov/42967396/", "source": "PubMed", "pubDate": "2027 Apr 1"}, {"title": "Transcription factor-regulated rolling circle transcription cascaded with Cas12a for sensitive determination of tetracycline.", "link": "https://pubmed.ncbi.nlm.nih.gov/42967393/", "source": "PubMed", "pubDate": "2027 Apr 1"}, {"title": "Nucleic acid amplification-free, aptamer-gated Cas13a-Csm6 cascade for signal-on electrochemical detection of carcinoembryonic antigen in esophageal cancer.", "link": "https://pubmed.ncbi.nlm.nih.gov/42962624/", "source": "PubMed", "pubDate": "2027 Apr 1"}, {"title": "This bullet-stopping metal foam could make cars dramatically safer", "link": "https://www.sciencedaily.com/releases/2026/11/261130004225.htm", "source": "ScienceDaily", "pubDate": "2026-11-30 07:45:40"}, {"title": "600 years of collective happiness research points to one surprisingly simple secret", "link": "https://www.sciencedaily.com/releases/2026/11/261130004241.htm", "source": "ScienceDaily", "pubDate": "2026-11-30 07:25:06"}, {"title": "Scientists discover something unexpected in 1,000-year-old melon seeds", "link": "https://www.sciencedaily.com/releases/2026/11/261128014306.htm", "source": "ScienceDaily", "pubDate": "2026-11-29 20:02:24"}, {"title": "LSD and psilocybin leave surprisingly different marks on the brain", "link": "https://www.sciencedaily.com/releases/2026/11/261129014716.htm", "source": "ScienceDaily", "pubDate": "2026-11-29 04:13:43"}, {"title": "Earth’s tectonic engine may have switched on 2.5 billion years ago", "link": "https://www.sciencedaily.com/releases/2026/11/261128193114.htm", "source": "ScienceDaily", "pubDate": "2026-11-28 23:15:58"}, {"title": "Modern cell-based assays for biomedical research: from conventional methods to AI-driven high content analysis.", "link": "https://pubmed.ncbi.nlm.nih.gov/43061281/", "source": "PubMed", "pubDate": "2026 Nov 18"}, {"title": "A genetic engineering toolkit for the probiotic yeast Saccharomyces boulardii.", "link": "https://pubmed.ncbi.nlm.nih.gov/43036820/", "source": "PubMed", "pubDate": "2026 Nov 10"}, {"title": "Unlocking genetic accessibility in Halomonas bluephagenesis: A high-efficiency transformation chassis enables linear DNA-mediated genome editing.", "link": "https://pubmed.ncbi.nlm.nih.gov/43022511/", "source": "PubMed", "pubDate": "2026 Nov 4"}]};
+var SNAPSHOT_DATE = "Mon, Nov 30, 2026";
+
+/* ================= SECTION CONFIG ================= */
+var SECTIONS = [
+  { id:"tech", name:"Technology", tag:"Hacker News · TechCrunch",
+    note:"Top stories from the Hacker News API, plus the TechCrunch feed.",
+    feeds:[{rss:"https://techcrunch.com/feed/", source:"TechCrunch"}], special:"hn" },
+  { id:"crypto", name:"Crypto", tag:"Cointelegraph · Decrypt · DexScreener",
+    note:"Cointelegraph and Decrypt headlines, plus live token prices from DexScreener.",
+    feeds:[{rss:"https://cointelegraph.com/rss", source:"Cointelegraph"},{rss:"https://decrypt.co/feed", source:"Decrypt"}], special:"movers" },
+  { id:"world", name:"World News", tag:"Google News · BBC · Guardian · Al Jazeera",
+    note:"World headlines from Google News, BBC World, The Guardian and Al Jazeera.",
+    feeds:[
+      {rss:"https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en", source:"Google News"},
+      {rss:"https://feeds.bbci.co.uk/news/world/rss.xml", source:"BBC World"},
+      {rss:"https://www.theguardian.com/world/rss", source:"The Guardian"},
+      {rss:"https://www.aljazeera.com/xml/rss/all.xml", source:"Al Jazeera"} ] },
+  { id:"energy", name:"Energy", tag:"EIA · OilPrice · Electrek",
+    note:"U.S. Energy Information Administration briefs, OilPrice reporting and Electrek EV coverage.",
+    feeds:[
+      {rss:"https://www.eia.gov/rss/todayinenergy.xml", source:"EIA Today in Energy"},
+      {rss:"https://oilprice.com/rss/main", source:"OilPrice"},
+      {rss:"https://electrek.co/feed/", source:"Electrek"} ] },
+  { id:"investing", name:"Investing", tag:"Yahoo Finance · MarketWatch · Seeking Alpha",
+    note:"Market headlines from Yahoo Finance, MarketWatch top stories and Seeking Alpha.",
+    feeds:[
+      {rss:"https://finance.yahoo.com/news/rssindex", source:"Yahoo Finance"},
+      {rss:"https://feeds.marketwatch.com/marketwatch/topstories", source:"MarketWatch"},
+      {rss:"https://seekingalpha.com/feed.xml", source:"Seeking Alpha"} ] },
+  { id:"maker", name:"Arduino & Maker Tech", tag:"Hackaday · Arduino · Adafruit · SparkFun",
+    note:"Builds, boards and hacks from Hackaday, the Arduino Blog, Adafruit and SparkFun.",
+    feeds:[
+      {rss:"https://hackaday.com/blog/feed/", source:"Hackaday"},
+      {rss:"https://blog.arduino.cc/feed/", source:"Arduino Blog"},
+      {rss:"https://blog.adafruit.com/feed/", source:"Adafruit"},
+      {rss:"https://news.sparkfun.com/feeds/news", source:"SparkFun"} ] },
+  { id:"biotech", name:"Biotech", tag:"ScienceDaily · PubMed",
+    note:"ScienceDaily science headlines, plus the newest CRISPR papers indexed by PubMed.",
+    feeds:[{rss:"https://www.sciencedaily.com/rss/top/science.xml", source:"ScienceDaily"}], special:"pubmed" }
+];
+var MAX_ITEMS = 14;
+
+/* ================= HELPERS ================= */
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function relTime(d){
+  if(!d || isNaN(d)) return "";
+  var s = Math.max(0, (Date.now()-d)/1000);
+  if(s < 90) return "just now";
+  if(s < 3600) return Math.round(s/60)+"m ago";
+  if(s < 86400) return Math.round(s/3600)+"h ago";
+  if(s < 86400*7) return Math.round(s/86400)+"d ago";
+  return d.toLocaleDateString(undefined,{month:"short", day:"numeric", year:"numeric"});
+}
+function clockTime(ts){
+  return new Date(ts).toLocaleTimeString(undefined,{hour:"numeric", minute:"2-digit"});
+}
+function normTitle(t){ return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().slice(0,80); }
+function mergeItems(lists){
+  var seen={}, out=[];
+  lists.forEach(function(list){ (list||[]).forEach(function(it){
+    if(!it || !it.title || !it.link) return;
+    var k = normTitle(it.title);
+    if(!k || seen[k]) return; seen[k]=1;
+    var t = it.pubDate ? new Date(it.pubDate).getTime() : (it.ts||0);
+    if(isNaN(t)) t = 0;
+    if(t > Date.now() + 86400000){ it.future = true; t = Date.now(); }
+    it.ts = t;
+    out.push(it);
+  });});
+  out.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+  return out.slice(0, MAX_ITEMS);
+}
+function fetchT(url, ms){
+  return new Promise(function(res, rej){
+    var c = new AbortController(); var t = setTimeout(function(){ c.abort(); }, ms||12000);
+    fetch(url, {signal:c.signal}).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error("HTTP "+r.status); res(r); }, function(e){ clearTimeout(t); rej(e); });
+  });
+}
+
+/* ================= FEED TRANSPORT ================= */
+function parseRSS(xmlText, source){
+  var doc = new DOMParser().parseFromString(xmlText, "text/xml");
+  var nodes = doc.querySelectorAll("item, entry"), out=[];
+  nodes.forEach(function(n){
+    var title = (n.querySelector("title")||{}).textContent || "";
+    var linkEl = n.querySelector("link");
+    var link = linkEl ? (linkEl.getAttribute("href") || linkEl.textContent || "") : "";
+    var dateEl = n.querySelector("pubDate, published, updated, date");
+    var date = dateEl ? dateEl.textContent : "";
+    title = title.trim(); link = link.trim();
+    if(title && link) out.push({title:title, link:link, source:source, pubDate:date});
+  });
+  return out;
+}
+function viaRss2Json(feed){
+  var url = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed.rss);
+  return fetchT(url).then(function(r){ return r.json(); }).then(function(d){
+    if(!d || d.status!=="ok" || !d.items) throw new Error("rss2json bad");
+    return d.items.map(function(it){ return {title:it.title, link:it.link, source:feed.source, pubDate:it.pubDate}; });
+  });
+}
+function viaAllOrigins(feed){
+  var url = "https://api.allorigins.win/get?url=" + encodeURIComponent(feed.rss);
+  return fetchT(url).then(function(r){ return r.json(); }).then(function(d){
+    if(!d || !d.contents) throw new Error("allorigins bad");
+    return parseRSS(d.contents, feed.source);
+  });
+}
+function viaCorsDev(feed){
+  return fetchT("https://proxy.cors.dev/" + feed.rss).then(function(r){ return r.text(); }).then(function(t){
+    return parseRSS(t, feed.source);
+  });
+}
+function cacheKey(feed){ return "na_feed_" + feed.rss; }
+function readCache(feed){
+  try{
+    var raw = localStorage.getItem(cacheKey(feed));
+    if(!raw) return null;
+    var obj = JSON.parse(raw);
+    if(Date.now() - obj.t > 3600000) return null;
+    return obj.items;
+  }catch(e){ return null; }
+}
+function writeCache(feed, items){
+  try{ localStorage.setItem(cacheKey(feed), JSON.stringify({t:Date.now(), items:items})); }catch(e){}
+}
+function loadFeed(feed, force){
+  if(!force){
+    var cached = readCache(feed);
+    if(cached && cached.length) return Promise.resolve(cached);
+  }
+  return viaRss2Json(feed)
+    .catch(function(){ return viaAllOrigins(feed); })
+    .catch(function(){ return viaCorsDev(feed); })
+    .then(function(items){ if(items && items.length) writeCache(feed, items); return items||[]; })
+    .catch(function(){ var c = readCache(feed); return c || []; });
+}
+
+/* ================= SPECIAL SOURCES ================= */
+function loadHN(){
+  return fetchT("https://hacker-news.firebaseio.com/v0/topstories.json").then(function(r){ return r.json(); })
+  .then(function(ids){
+    return Promise.all(ids.slice(0,14).map(function(id){
+      return fetchT("https://hacker-news.firebaseio.com/v0/item/"+id+".json", 8000).then(function(r){ return r.json(); }).catch(function(){ return null; });
+    }));
+  }).then(function(items){
+    return items.filter(Boolean).filter(function(it){ return it.title && !it.deleted && !it.dead; }).map(function(it){
+      return { title: it.title, link: it.url || ("https://news.ycombinator.com/item?id="+it.id), source:"Hacker News", pubDate: new Date((it.time||0)*1000).toISOString() };
+    });
+  });
+}
+function loadPubMed(){
+  var base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+  return fetchT(base+"esearch.fcgi?db=pubmed&term=CRISPR&retmax=10&retmode=json&sort=pub+date").then(function(r){ return r.json(); })
+  .then(function(s){
+    var ids = (s.esearchresult && s.esearchresult.idlist) || [];
+    if(!ids.length) return [];
+    return fetchT(base+"esummary.fcgi?db=pubmed&id="+ids.join(",")+"&retmode=json").then(function(r){ return r.json(); })
+    .then(function(sum){
+      return ids.map(function(id){
+        var rec = sum.result && sum.result[id];
+        if(!rec || !rec.title) return null;
+        return { title: rec.title, link: "https://pubmed.ncbi.nlm.nih.gov/"+id+"/", source:"PubMed", pubDate: rec.sortpubdate || rec.pubdate || "", dateLabel: rec.pubdate || "" };
+      }).filter(Boolean);
+    });
+  });
+}
+var TOKENS = [
+  { sym:"WBTC", addr:"0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599" },
+  { sym:"WETH", addr:"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+  { sym:"USDC", addr:"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+  { sym:"LINK", addr:"0x514910771AF9Ca656af840dff83E8264EcF986CA" }
+];
+function loadMovers(){
+  var box = document.getElementById("movers");
+  if(!box) return;
+  Promise.all(TOKENS.map(function(tk){
+    return fetchT("https://api.dexscreener.com/latest/dex/tokens/"+tk.addr, 9000).then(function(r){ return r.json(); })
+    .then(function(d){
+      var pairs = (d && d.pairs) || [];
+      var best = null;
+      pairs.forEach(function(p){ if(!best || (p.liquidity && p.liquidity.usd||0) > (best.liquidity && best.liquidity.usd||0)) best = p; });
+      if(!best) return null;
+      return { sym: tk.sym, price: parseFloat(best.priceUsd), chg: best.priceChange && best.priceChange.h24 };
+    }).catch(function(){ return null; });
+  })).then(function(rows){
+    rows = rows.filter(Boolean);
+    if(!rows.length){ box.innerHTML = '<div class="status">Token prices did not load. The headlines below are unaffected.</div>'; return; }
+    box.innerHTML = rows.map(function(r){
+      var chg = (r.chg===null||r.chg===undefined) ? "" : '<div class="ch '+(r.chg>=0?"up":"down")+'">'+(r.chg>=0?"+":"")+Number(r.chg).toFixed(2)+"% · 24h</div>";
+      var pr = r.price >= 100 ? r.price.toLocaleString(undefined,{maximumFractionDigits:2}) : r.price.toFixed(4);
+      return '<div class="mover"><div class="sym">'+esc(r.sym)+' / USD</div><div class="pr">$'+pr+'</div>'+chg+'</div>';
+    }).join("");
+  });
+}
+
+/* ================= RENDER ================= */
+var mainEl = document.getElementById("main");
+var currentItems = {};
+var frontEl = document.createElement("section");
+frontEl.id = "frontpage";
+frontEl.innerHTML =
+  '<div class="sec-head"><h2>Top Headlines</h2><span class="tag">One lead story per section</span>' +
+  '<span class="when">Edition · ' + esc(SNAPSHOT_DATE) + '</span></div>' +
+  '<p class="sec-note">The newest headline from each section, gathered for today. Tap a section name to jump to its full list, or keep scrolling — every section follows below.</p>' +
+  '<ul class="items" data-front></ul>';
+mainEl.appendChild(frontEl);
+function renderFront(){
+  var ul = frontEl.querySelector("[data-front]");
+  var rows = [];
+  SECTIONS.forEach(function(sec){
+    var items = currentItems[sec.id] || [];
+    if(!items.length) return;
+    var pick = null;
+    for(var i=0;i<items.length;i++){ if(!items[i].future){ pick = items[i]; break; } }
+    if(!pick) pick = items[0];
+    var when = pick.future ? (pick.dateLabel || String(pick.pubDate||"")) : relTime(pick.ts);
+    rows.push('<li class="item"><a class="headline" href="'+esc(pick.link)+'" target="_blank" rel="noopener">'+esc(pick.title)+'</a>' +
+      '<div class="meta"><a class="cat" href="#'+sec.id+'">'+esc(sec.name)+'</a><span class="src">'+esc(pick.source)+'</span><span>'+esc(when)+'</span></div></li>');
+  });
+  ul.innerHTML = rows.join("");
+}
+SECTIONS.forEach(function(sec){
+  var el = document.createElement("section");
+  el.id = sec.id;
+  el.innerHTML =
+    '<div class="sec-head"><h2>'+esc(sec.name)+'</h2><span class="tag">'+esc(sec.tag)+'</span>' +
+    '<span class="when" data-when>Snapshot · '+esc(SNAPSHOT_DATE)+'</span>' +
+    '<button type="button" data-refresh>Refresh</button></div>' +
+    '<p class="sec-note">'+esc(sec.note)+'</p>' +
+    (sec.special==="movers" ? '<div class="movers" id="movers"></div>' : '') +
+    '<div class="status" data-status>Loading live headlines…</div>' +
+    '<ul class="items" data-items></ul>';
+  mainEl.appendChild(el);
+  el.querySelector("[data-refresh]").addEventListener("click", function(){ loadSection(sec, true); });
+});
+function sectionEl(id){ return document.getElementById(id); }
+function renderItems(sec, items, note){
+  var el = sectionEl(sec.id); if(!el) return;
+  var ul = el.querySelector("[data-items]");
+  var st = el.querySelector("[data-status]");
+  if(!items.length){ st.textContent = "No headlines loaded. The feeds may be down — try Refresh."; st.className = "status err"; ul.innerHTML=""; return; }
+  st.textContent = note || ""; st.className = "status"; st.style.display = note ? "" : "none";
+  currentItems[sec.id] = items; renderFront();
+  ul.innerHTML = items.map(function(it){
+    var when = it.future ? (it.dateLabel || String(it.pubDate||"")) : relTime(it.ts);
+    return '<li class="item"><a class="headline" href="'+esc(it.link)+'" target="_blank" rel="noopener">'+esc(it.title)+'</a>' +
+      '<div class="meta"><span class="src">'+esc(it.source)+'</span><span>'+esc(when)+'</span></div></li>';
+  }).join("");
+}
+var liveSections = {};
+function markUpdated(sec){
+  var el = sectionEl(sec.id); if(!el) return;
+  el.querySelector("[data-when]").textContent = "Updated " + clockTime(Date.now());
+  document.getElementById("pageUpdated").textContent = clockTime(Date.now());
+  document.getElementById("navUpdated").textContent = "Updated " + clockTime(Date.now());
+  liveSections[sec.id] = true;
+  document.getElementById("heroStatus").textContent = "Live wire · No account · No key";
+}
+function snapshotItems(sec){
+  var raw = (SNAPSHOT && SNAPSHOT[sec.id]) || [];
+  return mergeItems([raw]);
+}
+SECTIONS.forEach(function(sec){ renderItems(sec, snapshotItems(sec), "Showing the built-in snapshot from "+SNAPSHOT_DATE+" while live feeds load."); });
+
+function loadSection(sec, force){
+  var jobs = sec.feeds.map(function(f){ return loadFeed(f, force); });
+  if(sec.special==="hn") jobs.push(loadHN().catch(function(){ return []; }));
+  if(sec.special==="pubmed") jobs.push(loadPubMed().catch(function(){ return []; }));
+  if(sec.special==="movers") loadMovers();
+  return Promise.all(jobs.map(function(p){ return p.catch(function(){ return []; }); })).then(function(lists){
+    var items = mergeItems(lists);
+    if(items.length){ renderItems(sec, items, ""); markUpdated(sec); }
+    else {
+      var snap = snapshotItems(sec);
+      if(snap.length) renderItems(sec, snap, "Live feeds did not answer. Showing the built-in snapshot from "+SNAPSHOT_DATE+".");
+    }
+  });
+}
+function loadAll(force){
+  return Promise.all(SECTIONS.map(function(sec){ return loadSection(sec, !!force); })).then(function(){
+    if(!Object.keys(liveSections).length){
+      document.getElementById("heroStatus").textContent = "Snapshot edition · " + SNAPSHOT_DATE + " · Live feeds unreachable";
+      document.getElementById("pageUpdated").textContent = "snapshot only";
+    }
+  });
+}
+
+document.getElementById("todayLine").textContent = new Date().toLocaleDateString(undefined,{weekday:"long", month:"long", day:"numeric", year:"numeric"});
+document.getElementById("snapDate").textContent = SNAPSHOT_DATE;
+loadAll(false);
+setInterval(function(){ loadAll(true); }, 15*60*1000);
+</script>
+<script>
+/* ================= HOLO-FOIL CLOTH (three.js 0.160.0) ================= */
+(function(){
+  var stage = document.getElementById("stage");
+  var canvas = document.getElementById("gl");
+  function noGL(){ stage.classList.add("nogl"); }
+  if(!window.THREE){ noGL(); return; }
+  var renderer;
+  try{
+    renderer = new THREE.WebGLRenderer({canvas:canvas, alpha:true, antialias:true, powerPreference:"high-performance"});
+  }catch(e){ noGL(); return; }
+  if(!renderer.getContext()){ noGL(); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+
+  /* ---- cloth state: 42 x 42 particles, Verlet ---- */
+  var N = 42, SIZE = 3.6, STEP = SIZE/(N-1);
+  var count = N*N;
+  var pos = new Float32Array(count*3), prev = new Float32Array(count*3), base = new Float32Array(count*3);
+  function drapeZ(x, y, t){
+    var z = 0;
+    for(var k=1;k<=11;k++){
+      var f = k*1.7;
+      z += (0.16/k) * Math.sin(x*f + k*1.3 + t*0.1) * Math.cos(y*f*0.8 - k*0.7);
+    }
+    z += 0.22*Math.sin(x*1.2+0.6)*Math.cos(y*1.05-0.4);
+    var d = Math.sqrt(x*x+y*y);
+    z -= 0.35*Math.max(0, d-0.9)*Math.max(0, d-0.9);
+    return z;
+  }
+  function resetCloth(){
+    for(var j=0;j<N;j++) for(var i=0;i<N;i++){
+      var idx=(j*N+i)*3;
+      var x=(i/(N-1)-0.5)*SIZE, y=(0.5-j/(N-1))*SIZE;
+      var z=drapeZ(x,y,0);
+      pos[idx]=x; pos[idx+1]=y; pos[idx+2]=z;
+      prev[idx]=x; prev[idx+1]=y; prev[idx+2]=z;
+      base[idx]=x; base[idx+1]=y; base[idx+2]=z;
+    }
+    grabIdx=-1;
+  }
+  var constraints=[];
+  function addC(a,b){ var dx=pos[a*3]-pos[b*3], dy=pos[a*3+1]-pos[b*3+1], dz=pos[a*3+2]-pos[b*3+2]; constraints.push([a,b,Math.sqrt(dx*dx+dy*dy+dz*dz)]); }
+  resetCloth();
+  for(var j=0;j<N;j++) for(var i=0;i<N;i++){
+    var id=j*N+i;
+    if(i<N-1) addC(id,id+1);
+    if(j<N-1) addC(id,id+N);
+  }
+
+  var geo = new THREE.BufferGeometry();
+  var verts = new Float32Array(count*3);
+  var uvs = new Float32Array(count*2);
+  for(var j=0;j<N;j++) for(var i=0;i<N;i++){ var id=j*N+i; uvs[id*2]=i/(N-1); uvs[id*2+1]=1-j/(N-1); }
+  var indices=[];
+  for(var j=0;j<N-1;j++) for(var i=0;i<N-1;i++){
+    var a=j*N+i, b=a+1, c=a+N, d=c+1; indices.push(a,c,b, b,c,d);
+  }
+  geo.setIndex(indices);
+  geo.setAttribute("position", new THREE.BufferAttribute(verts,3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uvs,2));
+
+  var uniforms = { uTime:{value:0} };
+  var mat = new THREE.ShaderMaterial({
+    uniforms: uniforms, side: THREE.DoubleSide, transparent:false,
+    vertexShader: [
+      "varying vec3 vN; varying vec3 vW; varying vec2 vUv;",
+      "void main(){ vUv=uv; vN = normalize(normalMatrix * normal); vec4 wp = modelMatrix * vec4(position,1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }"
+    ].join("\n"),
+    fragmentShader: [
+      "uniform float uTime; varying vec3 vN; varying vec3 vW; varying vec2 vUv;",
+      "vec3 wash(float t){",
+      "  vec3 c = 0.5 + 0.5*cos(6.28318*(t+vec3(0.0,0.33,0.67)));",
+      "  c.g *= 0.25; return c;",
+      "}",
+      "void main(){",
+      "  vec3 V = normalize(cameraPosition - vW);",
+      "  vec3 Nn = normalize(vN); if(!gl_FrontFacing) Nn = -Nn;",
+      "  float fres = pow(1.0 - abs(dot(Nn,V)), 2.4);",
+      "  float film = dot(Nn,V)*2.2 + vUv.x*1.4 + vUv.y*0.9 + uTime*0.015;",
+      "  vec3 holo = wash(film)*0.55 + wash(film*0.6+0.35)*0.30 + wash(film*1.7+0.7)*0.25;",
+      "  holo.g *= 0.45;",
+      "  vec3 base = vec3(0.118,0.137,0.184);",
+      "  vec3 inkA = vec3(0.11,0.04,0.20); vec3 inkB = vec3(0.36,0.15,0.16); vec3 inkC = vec3(0.58,0.11,0.32);",
+      "  float band = sin(vUv.y*9.0 + sin(vUv.x*5.0)*1.5)*0.5+0.5;",
+      "  vec3 ink = mix(inkA, inkB, band); ink = mix(ink, inkC, pow(band,3.0)*0.7);",
+      "  vec3 col = base + ink*0.30 + holo*(0.16 + fres*0.75);",
+      "  vec3 L = normalize(vec3(0.4,0.7,0.6));",
+      "  float spec = pow(max(dot(reflect(-L,Nn),V),0.0), 90.0);",
+      "  float glint = pow(max(dot(reflect(-L,Nn),V),0.0), 300.0);",
+      "  col += vec3(1.0,0.95,0.9)*spec*0.35 + vec3(1.0)*glint*0.9;",
+      "  col += vec3(0.49,0.74,0.33)*fres*0.10;",
+      "  gl_FragColor = vec4(col,1.0);",
+      "}"
+    ].join("\n")
+  });
+  var mesh = new THREE.Mesh(geo, mat);
+  scene.add(mesh);
+
+  /* texture-like print stamped on the foil: a second transparent plane hugging the same geometry */
+  function makePrintTexture(){
+    var c = document.createElement("canvas"); c.width=1024; c.height=1024;
+    var g = c.getContext("2d");
+    g.clearRect(0,0,1024,1024);
+    g.fillStyle = "rgba(232,230,223,0.80)";
+    g.font = "700 118px 'Courier New', monospace";
+    g.textAlign="center";
+    g.fillText("NEWS", 512, 400);
+    g.fillText("WIRE", 512, 540);
+    g.font = "700 34px 'Courier New', monospace";
+    g.fillStyle = "rgba(124,188,84,0.82)";
+    g.fillText("EST. 2026 · LIVE FEEDS", 512, 620);
+    g.font = "400 26px 'Courier New', monospace";
+    g.fillStyle = "rgba(232,230,223,0.76)";
+    g.fillText("TECH · CRYPTO · WORLD · ENERGY", 512, 690);
+    g.fillText("MARKETS · MAKER · BIOTECH", 512, 730);
+    var tx = new THREE.CanvasTexture(c); tx.anisotropy=4; return tx;
+  }
+  var printMat = new THREE.MeshBasicMaterial({ map: makePrintTexture(), transparent:true, opacity:0.92, side:THREE.DoubleSide, depthWrite:false });
+  var printMesh = new THREE.Mesh(geo, printMat);
+  printMesh.scale.setScalar(1.001);
+  scene.add(printMesh);
+
+  /* ---- camera rig: 32 deg, damped orbit, no pan ---- */
+  var sph = { theta: 0.0, phi: THREE.MathUtils.degToRad(90-32)*0+ THREE.MathUtils.degToRad(58), dist: 5.4 };
+  var sphT = { theta: sph.theta, phi: sph.phi, dist: sph.dist };
+  var DIST_MIN=2.8, DIST_MAX=8.8;
+  function applyCam(){
+    sph.theta += (sphT.theta - sph.theta)*0.084;
+    sph.phi   += (sphT.phi   - sph.phi  )*0.084;
+    sph.dist  += (sphT.dist  - sph.dist )*0.084;
+    sph.phi = Math.max(0.35, Math.min(2.6, sph.phi));
+    camera.position.set(
+      sph.dist*Math.sin(sph.phi)*Math.sin(sph.theta),
+      sph.dist*Math.cos(sph.phi),
+      sph.dist*Math.sin(sph.phi)*Math.cos(sph.theta)
+    );
+    camera.lookAt(0,0,0);
+  }
+
+  function resize(){
+    var w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w,h,false);
+    camera.aspect = w/h; camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize); resize();
+
+  /* ---- simulation ---- */
+  var DAMP=0.972, STIFF=0.22, PASSES=6;
+  var grabIdx=-1, grabTarget=new THREE.Vector3(), grabPlane=new THREE.Plane();
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function step(dt, t){
+    var drift = reduced ? 0 : 0.00006;
+    for(var n=0;n<count;n++){
+      var ix=n*3;
+      if(n===grabIdx) continue;
+      var x=pos[ix], y=pos[ix+1], z=pos[ix+2];
+      var vx=(x-prev[ix])*DAMP, vy=(y-prev[ix+1])*DAMP, vz=(z-prev[ix+2])*DAMP;
+      prev[ix]=x; prev[ix+1]=y; prev[ix+2]=z;
+      var sway = Math.sin(t*0.6 + base[ix]*1.8 + base[ix+1]*1.3)*drift + Math.cos(t*0.43 + base[ix+1]*2.1)*drift;
+      pos[ix]=x+vx; pos[ix+1]=y+vy; pos[ix+2]=z+vz+sway;
+      /* gentle pull back toward the draped rest shape keeps the sheet framed */
+      pos[ix]   += (base[ix]  -pos[ix])  *0.004;
+      pos[ix+1] += (base[ix+1]-pos[ix+1])*0.004;
+      pos[ix+2] += (base[ix+2]-pos[ix+2])*0.004;
+    }
+    if(grabIdx>=0){
+      var gix=grabIdx*3;
+      pos[gix]   += (grabTarget.x-pos[gix])  *0.31;
+      pos[gix+1] += (grabTarget.y-pos[gix+1])*0.31;
+      pos[gix+2] += (grabTarget.z-pos[gix+2])*0.31;
+      prev[gix]=pos[gix]; prev[gix+1]=pos[gix+1]; prev[gix+2]=pos[gix+2];
+      /* 5x5 Gaussian falloff around the grabbed point */
+      var gi=grabIdx%N, gj=(grabIdx/N)|0;
+      for(var dj=-2;dj<=2;dj++) for(var di=-2;di<=2;di++){
+        if(di===0&&dj===0) continue;
+        var ii=gi+di, jj=gj+dj; if(ii<0||jj<0||ii>=N||jj>=N) continue;
+        var nn=(jj*N+ii)*3;
+        var wgt=Math.exp(-(di*di+dj*dj)/2.2)*0.35;
+        pos[nn]   += (grabTarget.x-pos[nn])  *wgt*0.31;
+        pos[nn+1] += (grabTarget.y-pos[nn+1])*wgt*0.31;
+        pos[nn+2] += (grabTarget.z-pos[nn+2])*wgt*0.31;
+      }
+    }
+    for(var p=0;p<PASSES;p++){
+      for(var c=0;c<constraints.length;c++){
+        var a=constraints[c][0], b=constraints[c][1], rest=constraints[c][2];
+        var ax=a*3, bx=b*3;
+        var dx=pos[bx]-pos[ax], dy=pos[bx+1]-pos[ax+1], dz=pos[bx+2]-pos[ax+2];
+        var d=Math.sqrt(dx*dx+dy*dy+dz*dz)||0.0001;
+        var diff=(d-rest)/d*STIFF*0.5;
+        var wa = (a===grabIdx)?0:1, wb = (b===grabIdx)?0:1, ws=wa+wb; if(!ws) continue;
+        pos[ax]+=dx*diff*2*(wa/ws); pos[ax+1]+=dy*diff*2*(wa/ws); pos[ax+2]+=dz*diff*2*(wa/ws);
+        pos[bx]-=dx*diff*2*(wb/ws); pos[bx+1]-=dy*diff*2*(wb/ws); pos[bx+2]-=dz*diff*2*(wb/ws);
+      }
+    }
+  }
+  function syncGeo(){
+    for(var n=0;n<count;n++){ verts[n*3]=pos[n*3]; verts[n*3+1]=pos[n*3+1]; verts[n*3+2]=pos[n*3+2]; }
+    geo.attributes.position.needsUpdate=true;
+    geo.computeVertexNormals();
+  }
+
+  /* ---- pointer: grab cloth, orbit empty space, wheel/pinch zoom, double-tap reset ---- */
+  var ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  var dragging=false, orbiting=false, lastX=0, lastY=0, lastTap=0, downT=0;
+  var pointers = {};
+  function setPtr(e){
+    var r = canvas.getBoundingClientRect();
+    ptr.x = ((e.clientX-r.left)/r.width)*2-1;
+    ptr.y = -((e.clientY-r.top)/r.height)*2+1;
+  }
+  canvas.addEventListener("pointerdown", function(e){
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    canvas.setPointerCapture(e.pointerId);
+    var now = performance.now();
+    if(now-lastTap < 300){ resetCloth(); sphT.theta=0; sphT.phi=THREE.MathUtils.degToRad(58); sphT.dist=5.4; lastTap=0; return; }
+    lastTap=now; downT=now;
+    setPtr(e); ray.setFromCamera(ptr, camera);
+    var hit = ray.intersectObject(mesh);
+    lastX=e.clientX; lastY=e.clientY;
+    if(hit.length){
+      var p = hit[0].point;
+      var best=1e9;
+      for(var n=0;n<count;n++){
+        var dx=pos[n*3]-p.x, dy=pos[n*3+1]-p.y, dz=pos[n*3+2]-p.z;
+        var d=dx*dx+dy*dy+dz*dz; if(d<best){best=d;grabIdx=n;}
+      }
+      var nrm = new THREE.Vector3(); camera.getWorldDirection(nrm);
+      grabPlane.setFromNormalAndCoplanarPoint(nrm, p);
+      grabTarget.copy(p);
+      dragging=true; canvas.classList.add("grabbing");
+    } else { orbiting=true; }
+  });
+  canvas.addEventListener("pointermove", function(e){
+    var rec = pointers[e.pointerId];
+    if(rec){ 
+      if(Object.keys(pointers).length===2){
+        var ids=Object.keys(pointers); var o=pointers[ids[0]]===rec?pointers[ids[1]]:pointers[ids[0]];
+        var before=Math.hypot(rec.x-o.x, rec.y-o.y);
+        rec.x=e.clientX; rec.y=e.clientY;
+        var after=Math.hypot(rec.x-o.x, rec.y-o.y);
+        if(before>0) sphT.dist = Math.max(DIST_MIN, Math.min(DIST_MAX, sphT.dist*before/after));
+        return;
+      }
+      rec.x=e.clientX; rec.y=e.clientY;
+    }
+    if(dragging){
+      setPtr(e); ray.setFromCamera(ptr, camera);
+      var pt = new THREE.Vector3();
+      if(ray.ray.intersectPlane(grabPlane, pt)) grabTarget.copy(pt);
+    } else if(orbiting){
+      var dx=e.clientX-lastX, dy=e.clientY-lastY;
+      sphT.theta -= dx*0.005*0.30*3.3;
+      sphT.phi   -= dy*0.005*0.30*3.3;
+      sphT.phi = Math.max(0.35, Math.min(2.6, sphT.phi));
+    }
+    lastX=e.clientX; lastY=e.clientY;
+  });
+  function endPointer(e){
+    delete pointers[e.pointerId];
+    if(dragging){
+      /* flick: hand the cloth its release velocity through prev */
+      var ix=grabIdx*3;
+      prev[ix]   = pos[ix]   - (grabTarget.x-pos[ix])  *0.6;
+      prev[ix+1] = pos[ix+1] - (grabTarget.y-pos[ix+1])*0.6;
+      prev[ix+2] = pos[ix+2] - (grabTarget.z-pos[ix+2])*0.6;
+      grabIdx=-1; dragging=false; canvas.classList.remove("grabbing");
+    }
+    orbiting=false;
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("wheel", function(e){
+    e.preventDefault();
+    sphT.dist = Math.max(DIST_MIN, Math.min(DIST_MAX, sphT.dist + e.deltaY*0.004));
+  }, {passive:false});
+
+  /* ---- main loop: fixed 60 Hz step, max 3 per frame, pause when hidden ---- */
+  var acc=0, last=performance.now(), STEP_MS=1000/60, simT=0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    if(document.hidden){ last=now; return; }
+    var dt = now-last; last=now;
+    if(dt>250) dt=250;
+    acc += dt;
+    var steps=0;
+    while(acc>=STEP_MS && steps<3){ simT += 1/60; step(1/60, simT); acc-=STEP_MS; steps++; }
+    if(steps===3) acc=0;
+    mesh.position.y = reduced ? 0 : Math.sin(simT*(Math.PI*2/70))*0.08;
+    mesh.rotation.z = reduced ? 0 : Math.sin(simT*0.05)*0.01;
+    uniforms.uTime.value = simT;
+    syncGeo();
+    applyCam();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

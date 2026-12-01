@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://flitrx.github.io/news-aggregator/sitemap.xml
